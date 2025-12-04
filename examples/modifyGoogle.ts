@@ -11,6 +11,7 @@ proxy.onError((ctx, err, errorKind) => {
 
 proxy.onRequest((ctx, callback) => {
   //console.log('REQUEST: http://' + ctx.clientToProxyRequest.headers.host + ctx.clientToProxyRequest.url);
+  console.log("🚀 ~ ctx.clientToProxyRequest:", ctx.clientToProxyRequest);
   if (
     ctx.clientToProxyRequest.headers.host == "www.google.com" &&
     ctx.clientToProxyRequest.url?.indexOf("/search") == 0
