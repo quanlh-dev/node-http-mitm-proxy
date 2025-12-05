@@ -34,6 +34,8 @@ export interface IProxyOptions {
   httpsPort?: number;
   /** - Setting this option will remove the content-length from the proxy to server request, forcing chunked encoding */
   forceChunkedRequest?: boolean;
+
+  httpsServerOptions?: https.ServerOptions;
 }
 
 export interface IProxySSLServer {

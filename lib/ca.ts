@@ -135,7 +135,7 @@ export class CA {
   CAcert!: ReturnType<typeof Forge.pki.createCertificate>;
   CAkeys!: ReturnType<typeof Forge.pki.rsa.generateKeyPair>;
 
-  static create(caFolder, callback) {
+  static create(caFolder, callback: (err: any, ca: CA) => void) {
     const ca = new CA();
     ca.baseCAFolder = caFolder;
     ca.certsFolder = path.join(ca.baseCAFolder, "certs");
@@ -156,7 +156,7 @@ export class CA {
       ],
       (err) => {
         if (err) {
-          return callback(err);
+          return callback(err, null as any);
         }
         return callback(null, ca);
       }
@@ -350,6 +350,14 @@ export class CA {
 
   getCACertPath() {
     return `${this.certsFolder}/ca.pem`;
+  }
+
+  getPrivateKeyAsString() {
+    return pki.privateKeyToPem(this.CAkeys.privateKey);
+  }
+
+  getCertAsString() {
+    return pki.certificateToPem(this.CAcert);
   }
 }
 

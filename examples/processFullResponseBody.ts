@@ -24,11 +24,12 @@ proxy.onRequest((ctx, callback) => {
       ctx.serverToProxyResponse !== undefined &&
       ctx.serverToProxyResponse.headers["content-type"] &&
       ctx.serverToProxyResponse.headers["content-type"].indexOf("text/html") ===
-        0
+      0
     ) {
       body = body.toString().replace(/Lucky/g, "Sexy");
     }
     ctx.proxyToClientResponse.write(body);
+    // ctx.proxyToClientResponse.
     return callback();
   });
   callback();

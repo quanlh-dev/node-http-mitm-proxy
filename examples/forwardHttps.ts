@@ -51,7 +51,7 @@ function filterSocketConnReset(err, socketDescription) {
   }
 }
 
-proxy.listen({ port }, () => {
+proxy.listen({ port, host: '172.25.0.4' }, () => {
   console.log(`Proxy server listening on ${port}`);
   console.log("Proxy is ready for debugging. You can set breakpoints and inspect the code.");
   console.log("Waiting for 30 seconds before closing...");
@@ -62,7 +62,7 @@ proxy.listen({ port }, () => {
     ? `curl -x http://localhost:${port} https://github.com/ | findstr html`
     : `curl -x http://localhost:${port} https://github.com/ | grep html`;
   console.log(`> ${cmd}`);
-  
+
   // Set a 30 second timeout for debugging
   // const debugTimeout = setTimeout(() => {
   //   console.log("Debug timeout reached, closing proxy...");

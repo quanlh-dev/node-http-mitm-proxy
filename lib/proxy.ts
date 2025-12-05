@@ -17,7 +17,7 @@ import WebSocket, { WebSocketServer } from "ws";
 
 import url from "url";
 import semaphore from "semaphore";
-import ca from "./ca";
+import ca, { CA } from "./ca";
 import { ProxyFinalResponseFilter } from "./ProxyFinalResponseFilter";
 import { ProxyFinalRequestFilter } from "./ProxyFinalRequestFilter";
 import { v4 as uuid } from "uuid";
@@ -60,7 +60,7 @@ interface WebSocketFlags {
 }
 
 export class Proxy implements IProxy {
-  ca!: ca;
+  ca!: CA;
   connectRequests: Record<string, http.IncomingMessage> = {};
   forceSNI!: boolean;
   httpAgent!: http.Agent;
@@ -165,9 +165,13 @@ export class Proxy implements IProxy {
         host: self.httpHost,
         port: self.httpPort,
       };
+      console.log('self.forceSNI', self.forceSNI)
       if (self.forceSNI) {
         // start the single HTTPS server now
-        self._createHttpsServer({}, (port, httpsServer, wssServer) => {
+        self._createHttpsServer(options.httpsServerOptions ?? {
+          key: ca.getPrivateKeyAsString(),
+          cert: ca.getCertAsString()
+        }, (port, httpsServer, wssServer) => {
           console.debug(`https server started on ${port}`);
           self.httpsServer = httpsServer;
           self.wssServer = wssServer;
@@ -868,7 +872,7 @@ export class Proxy implements IProxy {
     } else {
       url = upgradeReq.url;
     }
-    const proxyToServerHeaders= {};
+    const proxyToServerHeaders = {};
     const clientToProxyHeaders = upgradeReq.headers;
     for (const header in clientToProxyHeaders) {
       if (header.indexOf("sec-websocket") !== 0) {
@@ -877,7 +881,7 @@ export class Proxy implements IProxy {
     }
 
     let protocols: string[] = [];
-    if(clientToProxyHeaders["sec-websocket-protocol"]) {
+    if (clientToProxyHeaders["sec-websocket-protocol"]) {
       protocols = clientToProxyHeaders["sec-websocket-protocol"].split(",").map((p) => p.trim());
     }
 
@@ -948,7 +952,7 @@ export class Proxy implements IProxy {
       proxyToServerRequest: undefined,
       connectRequest:
         self.connectRequests[
-          `${clientToProxyRequest.socket.remotePort}:${clientToProxyRequest.socket.localPort}`
+        `${clientToProxyRequest.socket.remotePort}:${clientToProxyRequest.socket.localPort}`
         ] || undefined,
       clientToProxyRequest,
       proxyToClientResponse,
@@ -1046,6 +1050,7 @@ export class Proxy implements IProxy {
       ctx.clientToProxyRequest,
       ctx.isSSL ? 443 : 80
     );
+    console.log('hostPort', hostPort)
     function proxyToServerRequestComplete(
       serverToProxyResponse: http.IncomingMessage
     ) {
@@ -1220,7 +1225,7 @@ export class Proxy implements IProxy {
         if (destWebSocket.readyState === WebSocket.OPEN) {
           switch (type) {
             case "message":
-              destWebSocket.send(data, {binary: flags as boolean});
+              destWebSocket.send(data, { binary: flags as boolean });
               break;
             case "ping":
               destWebSocket.ping(data, flags as boolean);
@@ -1233,8 +1238,7 @@ export class Proxy implements IProxy {
           self._onWebSocketError(
             ctx,
             new Error(
-              `Cannot send ${type} because ${
-                fromServer ? "clientToProxy" : "proxyToServer"
+              `Cannot send ${type} because ${fromServer ? "clientToProxy" : "proxyToServer"
               } WebSocket connection state is not OPEN`
             )
           );

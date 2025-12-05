@@ -15,5 +15,5 @@ proxy.onRequest((ctx, callback) => {
   // no callback() so proxy request is not sent to the server
 });
 
-proxy.listen({ port });
+proxy.listen({ port, host: '0.0.0.0' });
 console.log(`listening on ${port}`);
